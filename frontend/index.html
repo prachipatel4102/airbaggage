@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baggage Recovery Risk</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 24px;
+            color: #1d2433;
+        }
+
+        .wrap {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin: 0 0 4px;
+        }
+
+        .sub {
+            color: #5b6478;
+            margin: 0 0 20px;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            margin-bottom: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #3b4456;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cfd6e4;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 22px;
+        }
+
+        .check input {
+            width: auto;
+        }
+
+        .check label {
+            margin: 0;
+        }
+
+        button {
+            margin-top: 18px;
+            background: #2b59c3;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 22px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            background: #98a6c9;
+            cursor: not-allowed;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .High {
+            background: #c0392b;
+        }
+
+        .Medium {
+            background: #d68910;
+        }
+
+        .Low {
+            background: #1e8449;
+        }
+
+        .bar {
+            height: 14px;
+            background: #e6eaf3;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 14px 0 6px;
+        }
+
+        .fill {
+            height: 100%;
+            width: 0;
+            background: #2b59c3;
+            transition: width 0.4s;
+        }
+
+        .muted {
+            color: #5b6478;
+            font-size: 0.85rem;
+        }
+
+        .error {
+            color: #c0392b;
+            font-weight: 600;
+        }
+
+        .note {
+            font-size: 0.82rem;
+            color: #5b6478;
+            background: #fff8e6;
+            border-left: 4px solid #d68910;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h1>Baggage Recovery Risk</h1>
+        <p class="sub">Enter claim details to estimate the chance that a bag will <b>not</b> be found within 48 hours.
+        </p>
+
+        <form id="claimForm" class="card">
+            <div class="grid">
+                <div>
+                    <label for="AirportCode">Airport code</label>
+                    <select id="AirportCode">
+                        <option>DEL</option>
+                        <option>BOM</option>
+                        <option>BLR</option>
+                        <option>MAA</option>
+                        <option>HYD</option>
+                        <option>CCU</option>
+                        <option>AMD</option>
+                        <option>GOI</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="AirlineCode">Airline code</label>
+                    <select id="AirlineCode">
+                        <option>AI</option>
+                        <option>6E</option>
+                        <option>UK</option>
+                        <option>SG</option>
+                        <option>IX</option>
+                        <option>QP</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="LastScanStage">Last scan stage</label>
+                    <select id="LastScanStage">
+                        <option>Origin</option>
+                        <option>Transfer</option>
+                        <option>Arrival</option>
+                        <option>Hold</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="WeatherSeverity">Weather</label>
+                    <select id="WeatherSeverity">
+                        <option>Clear</option>
+                        <option>Rain</option>
+                        <option>Fog</option>
+                        <option>Storm</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="PassengerClass">Passenger class</label>
+                    <select id="PassengerClass">
+                        <option>Economy</option>
+                        <option>Premium</option>
+                        <option>Business</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ClaimType">Claim type</label>
+                    <select id="ClaimType">
+                        <option>Delayed</option>
+                        <option>Damaged</option>
+                        <option>Missing</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ConnectionTimeMinutes">Connection time (min)</label>
+                    <input type="number" id="ConnectionTimeMinutes" min="0" value="">
+                </div>
+                <div>
+                    <label for="ArrivalDelayMinutes">Arrival delay (min)</label>
+                    <input type="number" id="ArrivalDelayMinutes" min="0" value="30">
+                </div>
+                <div>
+                    <label for="ScanGapMinutes">Scan gap (min)</label>
+                    <input type="number" id="ScanGapMinutes" min="0" value="45">
+                </div>
+                <div>
+                    <label for="ClaimFiledHoursAfterArrival">Hours after arrival</label>
+                    <input type="number" id="ClaimFiledHoursAfterArrival" min="0" step="0.1" value="2">
+                </div>
+                <div>
+                    <label for="BagsPerHour">Bags per hour</label>
+                    <input type="number" id="BagsPerHour" min="0" value="180">
+                </div>
+                <div>
+                    <label for="StaffOnShift">Staff on shift</label>
+                    <input type="number" id="StaffOnShift" min="0" value="20">
+                </div>
+                <div>
+                    <label for="BagWeightKg">Bag weight (kg)</label>
+                    <input type="number" id="BagWeightKg" min="0" step="0.1" value="18">
+                </div>
+                <div class="check">
+                    <input type="checkbox" id="IsConnecting">
+                    <label for="IsConnecting">Connecting flight</label>
+                </div>
+                <div class="check">
+                    <input type="checkbox" id="IsInternational">
+                    <label for="IsInternational">International</label>
+                </div>
+            </div>
+            <button type="submit" id="submitBtn">Check risk</button>
+            <div id="formError" class="error" style="margin-top:12px"></div>
+        </form>
+
+        <div id="result" class="card result">
+            <span id="badge" class="badge"></span>
+            <div class="bar">
+                <div id="fill" class="fill"></div>
+            </div>
+            <div class="muted">Predicted non-recovery probability: <b id="prob"></b></div>
+            <p id="priority" style="margin:14px 0 0"></p>
+        </div>
+
+        <div class="note">
+            Synthetic training data was used, so this is a decision-support demo only. It must not be used to deny
+            passenger assistance or compensation. A human should make the final call.
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("claimForm");
+        const btn = document.getElementById("submitBtn");
+        const errBox = document.getElementById("formError");
+        const resultBox = document.getElementById("result");
+
+        const numOrNull = id => {
+            const v = document.getElementById(id).value.trim();
+            return v === "" ? null : Number(v);
+        };
+
+        function collect() {
+            return {
+                AirportCode: document.getElementById("AirportCode").value,
+                AirlineCode: document.getElementById("AirlineCode").value,
+                IsInternational: document.getElementById("IsInternational").checked ? 1 : 0,
+                IsConnecting: document.getElementById("IsConnecting").checked ? 1 : 0,
+                ConnectionTimeMinutes: numOrNull("ConnectionTimeMinutes"),
+                ArrivalDelayMinutes: numOrNull("ArrivalDelayMinutes"),
+                ScanGapMinutes: numOrNull("ScanGapMinutes"),
+                LastScanStage: document.getElementById("LastScanStage").value,
+                ClaimFiledHoursAfterArrival: numOrNull("ClaimFiledHoursAfterArrival"),
+                WeatherSeverity: document.getElementById("WeatherSeverity").value,
+                BagsPerHour: numOrNull("BagsPerHour"),
+                StaffOnShift: numOrNull("StaffOnShift"),
+                BagWeightKg: numOrNull("BagWeightKg"),
+                PassengerClass: document.getElementById("PassengerClass").value,
+                ClaimType: document.getElementById("ClaimType").value,
+            };
+        }
+
+        function showError(msg) {
+            errBox.textContent = "Error: " + msg;
+            resultBox.style.display = "none";
+            console.error("Prediction failed:", msg);
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errBox.textContent = "";
+            btn.disabled = true;
+            btn.textContent = "Checking... (first request may take up to 60s)";
+
+            try {
+                const payload = collect();
+                console.log("Sending payload:", payload);
+
+                const res = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                const text = await res.text();
+                console.log("Response status:", res.status, text);
+
+                let data = null;
+                try { data = JSON.parse(text); } catch { data = null; }
+
+                if (!res.ok) {
+                    const detail = data && data.detail
+                        ? (Array.isArray(data.detail)
+                            ? data.detail.map(d => `${d.loc.slice(-1)[0]}: ${d.msg}`).join("; ")
+                            : data.detail)
+                        : `Server returned ${res.status}. Check Render logs.`;
+                    throw new Error(detail);
+                }
+
+                const pct = (data.non_recovery_probability * 100).toFixed(1);
+                const badge = document.getElementById("badge");
+                badge.textContent = `${data.risk_level} risk`;
+                badge.className = `badge ${data.risk_level}`;
+                document.getElementById("fill").style.width = pct + "%";
+                document.getElementById("prob").textContent = pct + "%";
+                document.getElementById("priority").textContent = data.recommend_priority_investigation
+                    ? "Suggested: add this case to the priority investigation queue for human review."
+                    : "Suggested: process through the normal queue.";
+                resultBox.style.display = "block";
+            } catch (err) {
+                showError(err.message || "Network error. Server may be starting up or down.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Check risk";
+            }
+        });
+    </script>
+</body>
+
+</html>
